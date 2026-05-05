@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Digital Sales Dashboard — Alia Corporation</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#f5f4f0;--surface:#ffffff;--surface2:#f0ede8;--border:#d3d1c7;
+  --text:#2c2c2a;--muted:#888780;--accent:#8a6e1e;--accent2:#1a5fa8;
+  --green:#1a7a4a;--red:#c0392b;--amber:#b05a0a;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);font-size:13px;line-height:1.5;min-height:100vh;}
+.page{max-width:1200px;margin:0 auto;padding:24px 20px 60px;}
+.header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border);}
+.header h1{font-family:'DM Serif Display',serif;font-size:26px;font-weight:400;}
+.header .period{font-family:'DM Mono',monospace;font-size:11px;color:var(--accent);margin-top:3px;letter-spacing:.08em;}
+.header .company{font-family:'DM Serif Display',serif;font-size:18px;color:var(--accent);}
+.header .meta{font-size:11px;color:var(--muted);text-align:right;}
+.page-tabs{display:flex;gap:4px;margin-bottom:24px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:5px;}
+.page-tab{flex:1;text-align:center;padding:9px 10px;font-size:12px;font-weight:500;border-radius:8px;cursor:pointer;color:var(--muted);transition:all .18s;}
+.page-tab:hover{color:var(--text);background:var(--surface2);}
+.page-tab.active{background:var(--surface2);color:var(--accent);border:1px solid var(--border);}
+.tab-page{display:none;}
+.tab-page.active{display:block;}
+.summary-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;}
+.s-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;}
+.s-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:5px;}
+.s-val{font-family:'DM Mono',monospace;font-size:20px;font-weight:500;}
+.s-sub{font-size:10px;color:var(--muted);margin-top:2px;}
+.weights-bar{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px;margin-bottom:20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.w-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;flex-shrink:0;}
+.w-items{display:flex;gap:5px;flex-wrap:wrap;}
+.w-chip{display:flex;align-items:center;gap:5px;background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:3px 10px;font-size:11px;}
+.w-chip .wt{font-family:'DM Mono',monospace;color:var(--accent);font-weight:500;}
+.w-chip .wn{color:var(--muted);}
+.sec-title{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.sec-title::after{content:'';flex:1;height:1px;background:var(--border);}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.rank-table{width:100%;border-collapse:collapse;}
+.rank-table th{background:var(--surface2);padding:8px 12px;text-align:left;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);white-space:nowrap;}
+.rank-table th.r{text-align:right;}
+.rank-table td{padding:8px 12px;border-top:1px solid var(--border);vertical-align:middle;}
+.rank-table td.r{text-align:right;font-family:'DM Mono',monospace;font-size:12px;}
+.rank-table tr:hover td{opacity:0.85;}
+.rank-num{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);}
+.loc-num{font-family:'DM Mono',monospace;font-weight:500;font-size:13px;}
+.score-pill{display:inline-block;font-family:'DM Mono',monospace;font-size:11px;padding:2px 8px;border-radius:6px;font-weight:500;}
+.score-top{background:rgba(109,207,158,.15);color:var(--green);border:1px solid rgba(109,207,158,.25);}
+.score-mid{background:rgba(232,201,122,.1);color:var(--accent);border:1px solid rgba(232,201,122,.2);}
+.score-bot{background:rgba(232,122,122,.12);color:var(--red);border:1px solid rgba(232,122,122,.2);}
+.sup-row{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:10px;padding:11px 16px;border-top:1px solid var(--border);}
+.sup-row:first-child{border-top:none;}
+.sup-row:hover{opacity:0.85;}
+.sup-pos{font-family:'DM Serif Display',serif;font-size:20px;color:var(--muted);}
+.sup-pos.p1{color:var(--accent);}
+.sup-pos.p2{color:var(--text);}
+.sup-name{font-size:13px;font-weight:500;}
+.sup-locs{font-size:10px;color:var(--muted);margin-top:1px;}
+.sup-avg{font-family:'DM Mono',monospace;font-size:12px;color:var(--muted);}
+.data-table{width:100%;border-collapse:collapse;font-size:11px;}
+.data-table th{background:var(--surface2);padding:7px 10px;text-align:center;font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);white-space:nowrap;border-bottom:1px solid var(--border);}
+.data-table th.l{text-align:left;}
+.data-table td{padding:7px 10px;border-top:1px solid var(--border);text-align:center;font-family:'DM Mono',monospace;font-size:11px;}
+.data-table td.l{text-align:left;font-family:'DM Sans',sans-serif;}
+.data-table tr:hover td{background:var(--surface2);}
+.rank-badge{display:inline-block;font-size:10px;padding:1px 6px;border-radius:4px;font-family:'DM Mono',monospace;font-weight:600;}
+.rb-top{background:rgba(109,207,158,.15);color:var(--green);}
+.rb-mid{background:rgba(232,201,122,.1);color:var(--accent);}
+.rb-bot{background:rgba(232,122,122,.12);color:var(--red);}
+.split-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media(max-width:700px){.split-grid{grid-template-columns:1fr;}}
+.split-header{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.split-header .title{font-family:'DM Serif Display',serif;font-size:15px;}
+.split-row{display:grid;grid-template-columns:40px 60px 1fr 1fr auto;align-items:center;gap:10px;padding:9px 16px;border-top:1px solid var(--border);}
+.split-row:first-child{border-top:none;}
+.split-row:hover{opacity:0.85;}
+.split-rank{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);}
+.split-loc{font-family:'DM Mono',monospace;font-size:13px;font-weight:500;}
+.split-gm{font-size:10px;color:var(--muted);}
+.split-sup{font-size:10px;color:var(--muted);}
+.split-score{font-family:'DM Mono',monospace;font-size:12px;}
+.two-col{display:grid;grid-template-columns:2fr 1fr;gap:16px;}
+@media(max-width:800px){.two-col{grid-template-columns:1fr;}}
+.data-table th.grp-end,.data-table td.grp-end{border-right:2px solid var(--border);}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div>
+      <h1>Digital Sales Rankings</h1>
+      <div class="period">APRIL 2026 — 2026-04-01 TO 2026-04-30</div>
+    </div>
+    <div class="meta">
+      <div class="company">Alia Corporation</div>
+      <span id="headerMeta">35 Restaurants · 8 Supervisors</span>
+    </div>
+  </div>
+
+  <div class="page-tabs">
+    <div class="page-tab active" onclick="showPage('ranking')">Ranking</div>
+    <div class="page-tab" onclick="showPage('data')">Ranking Data</div>
+    <div class="page-tab" onclick="showPage('split')">80 / 20</div>
+  </div>
+
+  <!-- PAGE 1: RANKING -->
+  <div class="tab-page active" id="page-ranking">
+    <div class="summary-strip">
+      <div class="s-card"><div class="s-lbl">#1 Restaurant</div><div class="s-val" style="font-size:11px;padding-top:4px;" id="top1Loc">--</div><div class="s-sub" id="top1Score">score --</div></div>
+      <div class="s-card"><div class="s-lbl">Top Supervisor</div><div class="s-val" style="font-size:13px;padding-top:5px;" id="topSup">--</div><div class="s-sub" id="topSupScore">avg score --</div></div>
+      <div class="s-card"><div class="s-lbl">Portfolio Avg</div><div class="s-val" style="font-size:13px;padding-top:5px;" id="portfolioAvg">--</div><div class="s-sub">Digital % of Sales</div></div>
+    </div>
+
+    <div class="weights-bar">
+      <div class="w-label">Scoring Weights</div>
+      <div class="w-items">
+        <div class="w-chip"><span class="wt" id="weight1">60%</span><span class="wn">Digital % of Sales</span></div>
+        <div class="w-chip"><span class="wt" id="weight2">40%</span><span class="wn">Kiosk % of Lobby Sales</span></div>
+      </div>
+      <div style="font-size:10px;color:var(--muted);margin-left:auto;">Lower normalized score = better rank</div>
+    </div>
+
+    <div class="two-col" style="margin-bottom:0;">
+      <div>
+        <div class="sec-title">Full Rankings — All 35 Restaurants</div>
+        <div class="card">
+          <table class="rank-table">
+            <thead>
+              <tr>
+                <th style="width:34px;">#</th>
+                <th>Restaurant</th>
+                <th class="r">Score</th>
+                <th>Digital %</th>
+                <th>Kiosk %</th>
+                <th>Supervisor</th>
+              </tr>
+            </thead>
+            <tbody id="rankBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="sec-title">Supervisor Rankings</div>
+        <div class="card">
+          <div id="supBody"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 2: RANKING DATA -->
+  <div class="tab-page" id="page-data">
+    <div class="sec-title" style="margin-bottom:14px;">Ranking Data — All Metrics and Goals</div>
+    <div class="card" style="overflow-x:auto;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th class="l">Restaurant</th>
+            <th>Digital %</th>
+            <th class="grp-end">Goal</th>
+            <th>Variance</th>
+            <th class="grp-end">Rank</th>
+            <th>Kiosk %</th>
+            <th class="grp-end">Goal</th>
+            <th>Variance</th>
+            <th class="grp-end">Rank</th>
+            <th>Composite</th>
+            <th>Supervisor</th>
+          </tr>
+        </thead>
+        <tbody id="dataBody"></tbody>
+        <tfoot id="dataFoot"></tfoot>
+      </table>
+    </div>
+  </div>
+
+  <!-- PAGE 3: 80/20 -->
+  <div class="tab-page" id="page-split">
+    <div class="sec-title" style="margin-bottom:16px;">Best &amp; Worst 5 Restaurants per Metric</div>
+    <div id="kpiSplitContainer"></div>
+  </div>
+
+</div>
+
+<script>
+const dataFile = './data/april-2026.json';
+
+let data = null;
+let ranked = [];
+
+function showPage(id){
+  document.querySelectorAll('.tab-page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.page-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+function calculateScore(rest, weights) {
+  const digitalNorm = rest.digitalSales / 100;
+  const kioskNorm = rest.kioskLobby / 100;
+  const score = (digitalNorm * weights.digitalSales) + (kioskNorm * weights.kioskLobby);
+  return score;
+}
+
+function rowBg(rank, total) {
+  const pct = rank / total;
+  if(pct <= 0.2) return '#d6f0e0';
+  if(pct <= 0.4) return '#eaf7d6';
+  if(pct <= 0.6) return '#feffd6';
+  if(pct <= 0.8) return '#fef0c8';
+  return '#ffd6d8';
+}
+
+function rowText(rank, total) {
+  const pct = rank / total;
+  if(pct <= 0.2) return '#0a5c28';
+  if(pct <= 0.4) return '#2d5a0a';
+  if(pct <= 0.6) return '#5a5a00';
+  if(pct <= 0.8) return '#6b3a00';
+  return '#7a0008';
+}
+
+function rankBadge(r, n) {
+  const cls = r <= Math.ceil(n * 0.2) ? 'rb-top' : r >= Math.floor(n * 0.8) ? 'rb-bot' : 'rb-mid';
+  return `<span class="rank-badge ${cls}">${r}</span>`;
+}
+
+function renderDashboard() {
+  if(!data || !data.restaurants) return;
+
+  const N = data.restaurants.length;
+  const weights = data.kpiWeights;
+
+  // Calculate scores and rank
+  ranked = data.restaurants.map((r, i) => ({
+    ...r,
+    score: calculateScore(r, weights),
+    originalIndex: i
+  })).sort((a, b) => a.score - b.score).map((r, i) => ({...r, rank: i + 1}));
+
+  // Update header
+  const top1 = ranked[0];
+  document.getElementById('top1Loc').textContent = top1.id;
+  document.getElementById('top1Score').textContent = `score ${top1.score.toFixed(3)}`;
+
+  // Top supervisor
+  const supAvgs = {};
+  ranked.forEach(r => {
+    if(!supAvgs[r.supervisor]) supAvgs[r.supervisor] = {ranks: [], name: r.supervisor};
+    supAvgs[r.supervisor].ranks.push(r.rank);
+  });
+  const supScores = Object.values(supAvgs).map(s => ({
+    ...s,
+    avg: s.ranks.reduce((a,b)=>a+b,0)/s.ranks.length
+  })).sort((a,b)=>a.avg-b.avg);
+  const topSupervisor = supScores[0];
+  document.getElementById('topSup').textContent = topSupervisor.name;
+  document.getElementById('topSupScore').textContent = `avg rank ${topSupervisor.avg.toFixed(1)}`;
+
+  // Portfolio average digital
+  const avgDigital = (data.restaurants.reduce((a,b)=>a+b.digitalSales,0) / N).toFixed(2);
+  document.getElementById('portfolioAvg').textContent = avgDigital + '%';
+
+  // Weights display
+  document.getElementById('weight1').textContent = (weights.digitalSales * 100).toFixed(0) + '%';
+  document.getElementById('weight2').textContent = (weights.kioskLobby * 100).toFixed(0) + '%';
+
+  // PAGE 1: Ranking table
+  const tbody = document.getElementById('rankBody');
+  tbody.innerHTML = '';
+  ranked.forEach(r => {
+    const tr = document.createElement('tr');
+    const bg = rowBg(r.rank, N);
+    const tc = rowText(r.rank, N);
+    tr.style.background = bg;
+    tr.innerHTML = `
+      <td><span style="font-family:'DM Mono',monospace;font-size:12px;font-weight:600;color:${tc};">${r.rank}</span></td>
+      <td><span style="font-family:'DM Mono',monospace;font-weight:600;font-size:13px;color:${tc};">${r.id}</span></td>
+      <td class="r"><span style="font-family:'DM Mono',monospace;font-size:13px;font-weight:600;color:${tc};">${r.score.toFixed(3)}</span></td>
+      <td><div style="font-size:13px;font-weight:600;color:${tc};">${r.digitalSales.toFixed(2)}%</div></td>
+      <td><div style="font-size:13px;font-weight:600;color:${tc};">${r.kioskLobby.toFixed(2)}%</div></td>
+      <td><div style="font-size:13px;color:${tc};">${r.supervisor}</div></td>`;
+    tbody.appendChild(tr);
+  });
+
+  // PAGE 1: Supervisor rankings
+  const supEl = document.getElementById('supBody');
+  supEl.innerHTML = '';
+  supScores.forEach(s => {
+    const div = document.createElement('div');
+    div.className = 'sup-row';
+    const sbg = s.avg <= 12 ? '#d6f0e0' : s.avg <= 20 ? '#eaf7d6' : s.avg <= 28 ? '#feffd6' : '#fef0c8';
+    const stc = s.avg <= 12 ? '#0a5c28' : s.avg <= 20 ? '#2d5a0a' : s.avg <= 28 ? '#5a5a00' : '#6b3a00';
+    div.style.background = sbg;
+    const locs = ranked.filter(r => r.supervisor === s.name).map(r => r.id).join(', ');
+    div.innerHTML = `
+      <div class="sup-pos" style="color:${stc};">${s.ranks.length > 0 ? supScores.indexOf(s) + 1 : '--'}</div>
+      <div><div class="sup-name" style="color:${stc};font-weight:600;">${s.name}</div><div class="sup-locs" style="color:${stc};opacity:0.75;">${s.ranks.length} restaurants</div></div>
+      <div class="sup-avg" style="color:${stc};">avg <strong>${s.avg.toFixed(1)}</strong></div>`;
+    supEl.appendChild(div);
+  });
+
+  // PAGE 2: Data table
+  const dataBody = document.getElementById('dataBody');
+  dataBody.innerHTML = '';
+  ranked.forEach(r => {
+    const dVar = ((r.digitalSales - r.digitalGoal) / r.digitalGoal * 100).toFixed(1);
+    const kVar = ((r.kioskLobby - r.kioskGoal) / r.kioskGoal * 100).toFixed(1);
+    const dVarCol = r.digitalSales >= r.digitalGoal ? 'var(--green)' : 'var(--red)';
+    const kVarCol = r.kioskLobby >= r.kioskGoal ? 'var(--green)' : 'var(--red)';
+    
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="l"><span style="font-family:DM Mono,monospace;font-weight:500;">${r.id}</span></td>
+      <td><strong>${r.digitalSales.toFixed(2)}</strong></td>
+      <td class="grp-end">${r.digitalGoal.toFixed(2)}</td>
+      <td style="color:${dVarCol};font-weight:500;">${dVar}%</td>
+      <td class="grp-end">${rankBadge(ranked.findIndex(x=>x.digitalSales<r.digitalSales)+1, N)}</td>
+      <td><strong>${r.kioskLobby.toFixed(2)}</strong></td>
+      <td class="grp-end">${r.kioskGoal.toFixed(2)}</td>
+      <td style="color:${kVarCol};font-weight:500;">${kVar}%</td>
+      <td class="grp-end">${rankBadge(ranked.findIndex(x=>x.kioskLobby<r.kioskLobby)+1, N)}</td>
+      <td><strong>${r.score.toFixed(3)}</strong></td>
+      <td>${r.supervisor}</td>`;
+    dataBody.appendChild(tr);
+  });
+
+  // PAGE 3: 80/20 split
+  const container = document.getElementById('kpiSplitContainer');
+  container.innerHTML = '';
+
+  // Digital Sales
+  const section1 = document.createElement('div');
+  section1.style.cssText = 'margin-bottom:20px;';
+  const title1 = document.createElement('div');
+  title1.className = 'sec-title';
+  title1.textContent = 'Digital % of Sales';
+  section1.appendChild(title1);
+  
+  const sorted1 = [...ranked].sort((a,b)=>b.digitalSales-a.digitalSales);
+  const best1 = sorted1.slice(0,5);
+  const worst1 = sorted1.slice(-5).reverse();
+  
+  const grid1 = document.createElement('div');
+  grid1.className = 'split-grid';
+  
+  const bestCard1 = document.createElement('div');
+  bestCard1.className = 'card';
+  bestCard1.innerHTML = '<div class="split-header"><div class="title">Top 5</div></div>';
+  best1.forEach((r,i)=>{
+    const div = document.createElement('div');
+    div.className = 'split-row';
+    div.style.background = '#d6f0e0';
+    div.innerHTML = `<div style="color:#0a5c28;font-weight:600;">${i+1}</div><div style="font-family:DM Mono,monospace;font-size:13px;font-weight:600;color:#0a5c28;">${r.id}</div><div style="color:#0a5c28;font-weight:500;">${r.digitalSales.toFixed(2)}%</div><div style="color:#0a5c28;">Goal: ${r.digitalGoal.toFixed(2)}%</div><div style="text-align:right;color:#0a5c28;font-weight:600;">Rank ${r.rank}</div>`;
+    bestCard1.appendChild(div);
+  });
+  
+  const worstCard1 = document.createElement('div');
+  worstCard1.className = 'card';
+  worstCard1.innerHTML = '<div class="split-header"><div class="title">Bottom 5</div></div>';
+  worst1.forEach((r,i)=>{
+    const div = document.createElement('div');
+    div.className = 'split-row';
+    div.style.background = '#ffd6d8';
+    div.innerHTML = `<div style="color:#7a0008;font-weight:600;">${35-i}</div><div style="font-family:DM Mono,monospace;font-size:13px;font-weight:600;color:#7a0008;">${r.id}</div><div style="color:#7a0008;font-weight:500;">${r.digitalSales.toFixed(2)}%</div><div style="color:#7a0008;">Goal: ${r.digitalGoal.toFixed(2)}%</div><div style="text-align:right;color:#7a0008;font-weight:600;">Rank ${r.rank}</div>`;
+    worstCard1.appendChild(div);
+  });
+  
+  grid1.appendChild(bestCard1);
+  grid1.appendChild(worstCard1);
+  section1.appendChild(grid1);
+  container.appendChild(section1);
+
+  // Kiosk %
+  const section2 = document.createElement('div');
+  section2.style.cssText = 'margin-bottom:20px;';
+  const title2 = document.createElement('div');
+  title2.className = 'sec-title';
+  title2.textContent = 'Kiosk % of Lobby Sales';
+  section2.appendChild(title2);
+  
+  const sorted2 = [...ranked].sort((a,b)=>b.kioskLobby-a.kioskLobby);
+  const best2 = sorted2.slice(0,5);
+  const worst2 = sorted2.slice(-5).reverse();
+  
+  const grid2 = document.createElement('div');
+  grid2.className = 'split-grid';
+  
+  const bestCard2 = document.createElement('div');
+  bestCard2.className = 'card';
+  bestCard2.innerHTML = '<div class="split-header"><div class="title">Top 5</div></div>';
+  best2.forEach((r,i)=>{
+    const div = document.createElement('div');
+    div.className = 'split-row';
+    div.style.background = '#d6f0e0';
+    div.innerHTML = `<div style="color:#0a5c28;font-weight:600;">${i+1}</div><div style="font-family:DM Mono,monospace;font-size:13px;font-weight:600;color:#0a5c28;">${r.id}</div><div style="color:#0a5c28;font-weight:500;">${r.kioskLobby.toFixed(2)}%</div><div style="color:#0a5c28;">Goal: ${r.kioskGoal.toFixed(2)}%</div><div style="text-align:right;color:#0a5c28;font-weight:600;">Rank ${r.rank}</div>`;
+    bestCard2.appendChild(div);
+  });
+  
+  const worstCard2 = document.createElement('div');
+  worstCard2.className = 'card';
+  worstCard2.innerHTML = '<div class="split-header"><div class="title">Bottom 5</div></div>';
+  worst2.forEach((r,i)=>{
+    const div = document.createElement('div');
+    div.className = 'split-row';
+    div.style.background = '#ffd6d8';
+    div.innerHTML = `<div style="color:#7a0008;font-weight:600;">${35-i}</div><div style="font-family:DM Mono,monospace;font-size:13px;font-weight:600;color:#7a0008;">${r.id}</div><div style="color:#7a0008;font-weight:500;">${r.kioskLobby.toFixed(2)}%</div><div style="color:#7a0008;">Goal: ${r.kioskGoal.toFixed(2)}%</div><div style="text-align:right;color:#7a0008;font-weight:600;">Rank ${r.rank}</div>`;
+    worstCard2.appendChild(div);
+  });
+  
+  grid2.appendChild(bestCard2);
+  grid2.appendChild(worstCard2);
+  section2.appendChild(grid2);
+  container.appendChild(section2);
+}
+
+// Load data and render
+fetch(dataFile)
+  .then(response => response.json())
+  .then(json => {
+    data = json;
+    renderDashboard();
+  })
+  .catch(err => {
+    console.error('Error loading data:', err);
+    document.body.innerHTML = '<p style="color:red;padding:20px;">Error loading dashboard data. Check that ' + dataFile + ' exists.</p>';
+  });
+</script>
+</body>
+</html>
